@@ -1,0 +1,57 @@
+:root {
+  /* Obsidian Surfaces */
+  --bg-void: #0d0f12;
+  --bg-obsidian: #14171c;
+  --bg-slate: #1c2028;
+  --bg-elevated: #252a34;
+  --bg-inset: #0a0c0e;
+
+  /* Sallow-Amber & Brass */
+  --amber: #c89643;
+  --amber-bright: #e2b666;
+  --amber-dim: #8c6327;
+  --amber-tint: rgba(200, 150, 67, 0.14);
+
+  /* Parchment & Bone Ink */
+  --ink-primary: #e6dfd1;
+  --ink-secondary: #aba292;
+  --ink-muted: #70695e;
+
+  /* Functional & Realm Accents (Zero Purple on Dark) */
+  --blood: #b34031;
+  --blood-bright: #d95b45;
+  --blood-tint: rgba(179, 64, 49, 0.16);
+  --oceanus: #3e8599;
+  --oceanus-bright: #64b3c7;
+  --oceanus-tint: rgba(62, 133, 153, 0.16);
+  --silver-steel: #cfd8e0;
+  --overvoid-ash: #5e666e;
+  --verdant-moss: #4d7c5b;
+  --verdant-bright: #70a880;
+
+  /* Hairlines & Dividers */
+  --line-subtle: rgba(230, 223, 209, 0.12);
+  --line-strong: rgba(200, 150, 67, 0.36);
+  --line-ink: rgba(230, 223, 209, 0.24);
+
+  /* Typography */
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-prose: 'Crimson Pro', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Spacing & Radii */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Elevation */
+  --shadow-plate: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(230, 223, 209, 0.05);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.78);
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+}
