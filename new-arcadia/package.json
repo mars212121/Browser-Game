@@ -1,0 +1,19 @@
+{
+  "name": "new-arcadia-browser-game",
+  "version": "1.0.0",
+  "description": "NEW ARCADIA: Shadows of New Haven — Crime-thriller RPG, territory control, laundering economy, and tactical operations browser game.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python3 -m http.server 8090"
+  },
+  "keywords": [
+    "new-arcadia",
+    "crime-thriller",
+    "rpg",
+    "tactical",
+    "canvas",
+    "noir"
+  ],
+  "license": "MIT"
+}

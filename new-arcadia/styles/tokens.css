@@ -1,0 +1,56 @@
+:root {
+  /* Asphalt & Estuary Surfaces */
+  --bg-asphalt: #0b0d10;
+  --bg-harbor: #12161c;
+  --bg-precinct: #191f27;
+  --bg-concrete: #222a34;
+  --bg-inset: #07090b;
+
+  /* Sodium-Vapor, Crimson & Bastion Steel Accents (Zero Purple) */
+  --sodium: #d89a38;
+  --sodium-bright: #efb95c;
+  --sodium-dim: #91641f;
+  --sodium-tint: rgba(216, 154, 56, 0.14);
+
+  --crimson: #b83a2d;
+  --crimson-bright: #dc5646;
+  --crimson-tint: rgba(184, 58, 45, 0.16);
+
+  --bastion: #3c8499;
+  --bastion-bright: #64aec4;
+  --bastion-tint: rgba(60, 132, 153, 0.16);
+
+  --laundered: #5d8c68;
+  --laundered-bright: #82b58e;
+  --laundered-tint: rgba(93, 140, 104, 0.16);
+
+  /* Dossier Ink & Hairlines */
+  --ink-primary: #e6e1d5;
+  --ink-secondary: #a8a194;
+  --ink-muted: #7b7569;
+
+  --line-subtle: rgba(230, 225, 213, 0.12);
+  --line-ink: rgba(230, 225, 213, 0.24);
+  --line-bright: rgba(230, 225, 213, 0.36);
+
+  /* Typography */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-prose: 'Newsreader', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing & Radii */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Shadows & Motion */
+  --shadow-plate: 0 12px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(230, 225, 213, 0.06);
+  --shadow-modal: 0 24px 68px rgba(0, 0, 0, 0.82);
+  --ease-noir: cubic-bezier(0.22, 1, 0.36, 1);
+}

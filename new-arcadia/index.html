@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEW ARCADIA: Shadows of New Haven — Crime-Thriller Tactical RPG</title>
+  <meta name="description" content="Navigate the five boroughs of New Haven City in New Arcadia. Rise from Crimson Veil Academy, Iron Bastion Institute, or the streets through tactical ops, laundering fronts, wiretaps, and sit-downs.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230b0d10'/%3E%3Cpath d='M32 10 L50 18 V33 C50 44 41 51 32 55 C23 51 14 44 14 33 V18 Z' fill='none' stroke='%23d89a38' stroke-width='2.5'/%3E%3Cline x1='32' y1='17' x2='32' y2='47' stroke='%23efb95c' stroke-width='1.5' stroke-opacity='0.8'/%3E%3Cline x1='19' y1='32' x2='45' y2='32' stroke='%23efb95c' stroke-width='1.5' stroke-opacity='0.8'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%23e6e1d5' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/layout.css">
+  <link rel="stylesheet" href="./styles/components.css">
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div id="app-shell">
+    <header id="app-header" class="app-header is-empty" aria-label="Wiretap Status and Navigation"></header>
+    <main id="app-main" class="app-main" tabindex="-1"></main>
+  </div>
+  <div id="app-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
+  <div id="app-toasts" class="toast-stack" aria-live="polite"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
