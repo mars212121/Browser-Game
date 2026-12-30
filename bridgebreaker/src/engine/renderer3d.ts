@@ -1,4 +1,4 @@
-import { formatGateLabel, isGatePositive } from './math';
+import { mulberry32, formatGateLabel, isGatePositive } from './math';
 import {
   BRIDGE_HALF_WORLD,
   WORLD_SCALE,
@@ -18,7 +18,7 @@ import {
 } from './types';
 
 const MAX_SQUAD_RIGS = 60;
-const MAX_GATE_TEX = 10;
+const MAX_GATE_TEX = 20;
 const MAX_CRATE_TEX = 8;
 const MAX_SPRITE_TEX = 16;
 const PYLON_COUNT = 14;
@@ -369,6 +369,12 @@ void main() {
   vec3 halfVec = normalize(sunDir + viewDir);
   float spec = pow(max(dot(n, halfVec), 0.0), 22.0) * 0.34;
   vec3 lit = uColor * (hemi + diff * 0.72) * vec3(1.03, 0.99, 0.92) + vec3(spec) * vec3(1.0, 0.96, 0.88) + uEmissive;
+  // Rough, matte rock on the outer walls.
+  if (abs(vWorldPos.x) > 6.2 && uUseFog > 0.5) {
+    vec3 p = vWorldPos * vec3(4., 1.4, 3.);
+    float strata = sin(p.y + sin(p.x + p.z)) * 0.08 + sin(p.x * 2. + p.y) * 0.06;
+    lit = uColor * (0.56 + diff * 0.65 + strata);
+  }
   if (uUseFog > 0.5) {
     float dist = length(uCamPos - vWorldPos);
     float fogFactor = clamp((dist - 55.0) / 48.0, 0.0, 1.0);
@@ -430,6 +436,10 @@ function getGateTier(gate: GateEntity): GateTier {
   return isGatePositive(gate.op) ? 'blue' : 'red';
 }
 
+function gateHeight(gate: GateEntity): number {
+  return getGateTier(gate) === 'blue' && simSizeToWorld(gate.width) < 4 ? 1.38 : 2.22;
+}
+
 function roundedRectPath(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -464,56 +474,44 @@ function makeOffscreenCanvas(w: number, h: number): { canvas: HTMLCanvasElement;
 }
 
 function paintRoadCanvas(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-  ctx.fillStyle = '#9e8458';
-  ctx.fillRect(0, 0, w, h);
-
-  // Horizontal sunlit dusty canyon gradient
-  const grad = ctx.createLinearGradient(0, 0, w, 0);
-  grad.addColorStop(0, '#735e3c');
-  grad.addColorStop(0.14, '#997f53');
-  grad.addColorStop(0.5, '#b89e6e');
-  grad.addColorStop(0.86, '#997f53');
-  grad.addColorStop(1, '#735e3c');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-
-  // Subtle worn troop tracks down both lanes
-  ctx.fillStyle = 'rgba(72, 55, 32, 0.12)';
-  ctx.fillRect(w * 0.22, 0, w * 0.16, h);
-  ctx.fillRect(w * 0.62, 0, w * 0.16, h);
-
-  // Soft organic dust & grit mottling wrapped vertically for seamless tiling
-  for (let i = 0; i < 40; i += 1) {
-    const px = (i * 73 + 19) % w;
-    const py = (i * 59 + 31) % h;
-    const rad = 18 + (i % 5) * 9;
-    const isLight = i % 2 === 0;
-    for (const oy of [-h, 0, h]) {
-      const cy = py + oy;
-      if (cy + rad < 0 || cy - rad > h) continue;
-      const g = ctx.createRadialGradient(px, cy, 2, px, cy, rad);
-      if (isLight) {
-        g.addColorStop(0, 'rgba(222, 198, 150, 0.14)');
-        g.addColorStop(1, 'rgba(222, 198, 150, 0)');
-      } else {
-        g.addColorStop(0, 'rgba(72, 55, 32, 0.16)');
-        g.addColorStop(1, 'rgba(72, 55, 32, 0)');
-      }
-      ctx.fillStyle = g;
-      ctx.fillRect(px - rad, cy - rad, rad * 2, rad * 2);
+  // Periodic value noise keeps the scrolling seam invisible at all distances.
+  const random = mulberry32(493);
+  const pixels = ctx.createImageData(w, h);
+  const layers = [4, 8, 16, 32, 64, 128].map((rows) => {
+    const cols = rows * 2;
+    const field = Float32Array.from({ length: rows * cols }, () => random() - 0.5);
+    return (u: number, v: number) => {
+      const x = u * cols, y = v * rows;
+      const i = Math.floor(x), j = Math.floor(y);
+      const sample = (row: number) => {
+        const k = (row % rows) * cols;
+        return field[k + i]! * (1 - x + i) + field[k + (i + 1) % cols]! * (x - i);
+      };
+      return sample(j) * (1 - y + j) + sample(j + 1) * (y - j);
+    };
+  });
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const u = x / w, v = y / h;
+      const edge = Math.abs(2 * u - 1);
+      const sand = Math.pow(edge, 2) * 58 - Math.pow(edge, 18) * 80;
+      let grain = (random() - 0.5) * 48;
+      for (const layer of layers) grain += layer(u, v) * 16;
+      const k = (y * w + x) * 4;
+      pixels.data[k] = 137 + sand + grain;
+      pixels.data[k + 1] = 113 + sand * 0.74 + grain;
+      pixels.data[k + 2] = 84 + sand * 0.29 + grain;
+      pixels.data[k + 3] = 255;
     }
   }
-
-  // Small pebble speckles wrapped cleanly across vertical edge
-  for (let i = 0; i < 95; i += 1) {
-    const sx = (i * 97 + 13) % w;
-    const sy = (i * 43 + 7) % h;
-    const r = 1.2 + (i % 3) * 0.9;
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(235, 214, 172, 0.35)' : 'rgba(66, 51, 30, 0.35)';
-    ctx.fillRect(sx, sy, r, r);
-    if (sy + r > h) {
-      ctx.fillRect(sx, sy - h, r, r);
-    }
+  ctx.putImageData(pixels, 0, 0);
+  ctx.strokeStyle = 'rgba(255,232,193,0.32)';
+  for (let i = 0; i < 1300; i++) {
+    const x = random() * w, y = random() * h;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + random() * 7, y + random() * 9 - 4.5);
+    ctx.stroke();
   }
 }
 
@@ -567,7 +565,7 @@ function paintGateCanvas(
   ctx.save();
   ctx.clip();
   ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-  ctx.fillRect(4, 4, w - 8, h * 0.28);
+  ctx.fillRect(4, 4, w - 8, h * 0.08);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
   ctx.fillRect(4, h - 18, w - 8, 14);
   ctx.restore();
@@ -584,7 +582,7 @@ function paintGateCanvas(
     ctx.fillRect(16, h - 19, ((w - 32) * progressBucket) / 10, 9);
   }
 
-  ctx.font = `900 92px ${ARCADE_FONT}`;
+  ctx.font = `900 108px ${ARCADE_FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -658,7 +656,8 @@ function paintCrateCanvas(
     ctx.strokeRect(86, -12, 10, 22);
   } else if (weaponId === 'minigun') {
     // Buff comic heavy gunner silhouette with rotary cannon
-    ctx.translate(cx, cy + 8);
+    ctx.translate(cx, cy + 12);
+    ctx.scale(0.82, 0.74);
     ctx.lineWidth = 5;
     ctx.fillStyle = '#e2e8f0';
     // Legs
@@ -907,6 +906,10 @@ function createGlTexture(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  if (repeat) {
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  }
   return tex;
 }
 
@@ -1064,8 +1067,8 @@ export class BridgeRenderer3D {
     this.quadXY = uploadMesh(gl, buildQuadXYMesh());
     this.quadXZ = uploadMesh(gl, buildQuadXZMesh());
 
-    const road = makeOffscreenCanvas(256, 256);
-    paintRoadCanvas(road.ctx, 256, 256);
+    const road = makeOffscreenCanvas(1024, 512);
+    paintRoadCanvas(road.ctx, road.canvas.width, road.canvas.height);
     this.roadTex = createGlTexture(gl, road.canvas, true);
 
     const sky = makeOffscreenCanvas(256, 128);
@@ -1300,16 +1303,16 @@ export class BridgeRenderer3D {
     const helmTrim = isFlashing ? COLOR_MAP.flash! : isPlayer ? COLOR_MAP.helmetTrim! : COLOR_MAP.enemyArmor!;
     const shoulderCol = isFlashing
       ? COLOR_MAP.flash!
-      : isPlayer || kind === 'bruiser'
+      : kind === 'bruiser'
         ? COLOR_MAP.pauldron!
         : kind === 'boss'
           ? COLOR_MAP.gold!
-          : COLOR_MAP.enemyArmor!;
+          : isPlayer ? COLOR_MAP.unit! : COLOR_MAP.enemyArmor!;
 
     // Chunky helmet dome + brim + armored tunic torso
-    drawLocal(this.sphereMesh, 0, 1.56, 0, 0, 0, 0, 0.48, 0.44, 0.48, bodyColor);
+    drawLocal(this.sphereMesh, 0, 1.56, 0, 0, 0, 0, 0.56, 0.5, 0.56, bodyColor);
     drawLocal(this.cylMesh, 0, 1.48, 0, 0, 0, 0, 0.58, 0.11, 0.58, helmTrim);
-    drawLocal(this.cylMesh, 0, 1.02, 0, 0, 0, 0, 0.34, 0.64, 0.3, bodyColor);
+    drawLocal(this.cylMesh, 0, 1.02, 0, 0, 0, 0, 0.51, 0.72, 0.43, bodyColor);
 
     // Armored shoulder pauldrons
     const padW = kind === 'boss' ? 0.3 : 0.24;
@@ -1325,9 +1328,20 @@ export class BridgeRenderer3D {
       drawLocal(this.boxMesh, 0.1, 1.45, -0.23, 0, 0, 0, 0.09, 0.06, 0.07, COLOR_MAP.eye!, [0.75, 0.62, 0.12]);
     }
 
+    if (isPlayer) {
+      // Raised collar, webbing and boot soles read from the chase camera.
+      drawLocal(this.boxMesh, 0, 1.04, 0.21, 0, 0, 0, 0.37, 0.44, 0.18, helmTrim);
+      drawLocal(this.boxMesh, 0, 1.14, 0.31, 0, 0, 0, 0.34, 0.13, 0.04, bodyColor);
+      for (const side of [-1, 1]) {
+        const angle = -side * stride * 0.72;
+        drawLocal(this.boxMesh, side * 0.13, 0.72 - 0.64 * Math.cos(angle),
+          -0.64 * Math.sin(angle) - 0.05, angle, 0, 0, 0.21, 0.19, 0.34, COLOR_MAP.gunDark!);
+      }
+    }
+
     // Sturdy animated sprint legs
-    drawLimb(-0.13, 0.72, 0, 0.7, 0.15, stride * 0.72);
-    drawLimb(0.13, 0.72, 0, 0.7, 0.15, -stride * 0.72);
+    drawLimb(-0.13, 0.72, 0, 0.7, 0.21, stride * 0.72);
+    drawLimb(0.13, 0.72, 0, 0.7, 0.21, -stride * 0.72);
 
     if (isPlayer) {
       // Forward aiming stance holding dark steel weapon toward -Z
@@ -1455,7 +1469,7 @@ export class BridgeRenderer3D {
       1,
       17,
       0,
-      -(worldDist * 0.155),
+      -(worldDist * 17 / 110),
       true,
     );
 
@@ -1516,8 +1530,8 @@ export class BridgeRenderer3D {
       for (const side of [-1, 1]) {
         const seed = Math.abs(worldIndex * 17 + (side > 0 ? 5 : 13));
         // Staggered rocky parapet chunk breaking up the straight curb edge
-        const pH = 0.7 + (seed % 5) * 0.24;
-        const pW = 0.75 + ((seed * 3) % 5) * 0.14;
+        const pH = 0.14 + (seed % 5) * 0.04;
+        const pW = 0.44 + ((seed * 3) % 5) * 0.06;
         const pD = 2.6 + (seed % 4) * 0.65;
         const pCol = seed % 2 === 0 ? COLOR_MAP.curbSide! : COLOR_MAP.cliffMid!;
         this.drawSolid(
@@ -1659,9 +1673,9 @@ export class BridgeRenderer3D {
           0,
           0,
           0,
-          0.44,
-          0.4,
-          0.6,
+          0.2,
+          0.2,
+          0.55,
           outer,
           [outer[0] * 0.95, outer[1] * 0.8, outer[2] * 0.65],
           false,
@@ -1674,8 +1688,8 @@ export class BridgeRenderer3D {
           0,
           0,
           0,
-          0.24,
-          0.24,
+          0.13,
+          0.13,
           0.36,
           core,
           [core[0], core[1], core[2]],
@@ -1745,6 +1759,7 @@ export class BridgeRenderer3D {
       const worldWidth = Math.max(1.2, simSizeToWorld(gate.width));
       const cx = toWorldX(gate.x + gate.width / 2);
       const gz = toWorldZ(gate.y);
+      const height = gateHeight(gate);
       const tier = getGateTier(gate);
       const frameCol =
         tier === 'gold'
@@ -1754,10 +1769,10 @@ export class BridgeRenderer3D {
             : COLOR_MAP.gateRed!;
       for (const side of [-1, 1]) {
         const px = cx + (side * worldWidth) / 2;
-        this.drawSolid(this.boxMesh, px, 1.11, gz, 0, 0, 0, 0.26, 2.22, 0.26, frameCol);
-        this.drawSolid(this.boxMesh, px, 0.12, gz, 0, 0, 0, 0.5, 0.24, 0.56, frameCol);
+        this.drawSolid(this.boxMesh, px, height / 2, gz, 0, 0, 0, 0.14, height, 0.14, frameCol);
+        this.drawSolid(this.boxMesh, px, 0.12, gz, 0, 0, 0, 0.29, 0.17, 0.34, frameCol);
       }
-      this.drawSolid(this.boxMesh, cx, 2.18, gz, 0, 0, 0, worldWidth + 0.3, 0.18, 0.26, frameCol, [
+      this.drawSolid(this.boxMesh, cx, height - 0.04, gz, 0, 0, 0, worldWidth + 0.14, 0.07, 0.26, frameCol, [
         frameCol[0] * 0.25,
         frameCol[1] * 0.25,
         frameCol[2] * 0.25,
@@ -1772,7 +1787,7 @@ export class BridgeRenderer3D {
       const zKick = crate.hitFlash > 0 ? -0.14 : 0;
       const slabCol = crate.hitFlash > 0 ? COLOR_MAP.flash! : COLOR_MAP.boardFrame!;
       const slabEmissive: RGB = crate.hitFlash > 0 ? [0.65, 0.55, 0.3] : [0.06, 0.06, 0.06];
-      this.drawSolid(this.boxMesh, cx, 1.18, cz + zKick, 0, 0, 0, 2.54, 2.24, 0.24, slabCol, slabEmissive);
+      this.drawSolid(this.boxMesh, cx, 1.52, cz + zKick, 0, 0, 0, 3.46, 2.9, 0.24, slabCol, slabEmissive);
       this.drawSolid(this.boxMesh, cx - 1.06, 0.18, cz + zKick + 0.06, 0, 0, 0, 0.34, 0.36, 0.48, COLOR_MAP.boardFoot!);
       this.drawSolid(this.boxMesh, cx + 1.06, 0.18, cz + zKick + 0.06, 0, 0, 0, 0.34, 0.36, 0.48, COLOR_MAP.boardFoot!);
 
@@ -1904,13 +1919,13 @@ export class BridgeRenderer3D {
         this.quadXY,
         cache.tex,
         toWorldX(crate.x),
-        1.18,
+        1.52,
         toWorldZ(crate.y) + zKick + 0.145,
         0,
         0,
         0,
-        2.68,
-        2.36,
+        3.64,
+        3.04,
         1,
         1,
       );
@@ -1941,13 +1956,13 @@ export class BridgeRenderer3D {
         this.quadXY,
         cache.tex,
         toWorldX(gate.x + gate.width / 2),
-        1.12,
+        gateHeight(gate) / 2,
         toWorldZ(gate.y),
         0,
         0,
         0,
         worldWidth,
-        2.08,
+        gateHeight(gate) - 0.1,
         1,
         0.97,
       );
@@ -1974,13 +1989,13 @@ export class BridgeRenderer3D {
         this.quadXY,
         this.badgeCache.tex,
         squadWx,
-        2.85,
-        0,
+        0.65,
+        3.1,
         -0.58,
         0,
         0,
-        1.5 * popScale,
-        0.75 * popScale,
+        1.04 * popScale,
+        0.52 * popScale,
         1,
         1,
         1,

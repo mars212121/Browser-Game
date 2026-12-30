@@ -9,8 +9,8 @@ import {
 export const WORLD_SCALE = 1 / 30;
 export const BRIDGE_HALF_WORLD = ((BRIDGE_RIGHT - BRIDGE_LEFT) / 2) * WORLD_SCALE;
 export const SHOULDER_OFFSET_X = 0.12;
-export const BASE_CAMERA_Y = 18.5;
-export const BASE_CAMERA_Z = 14.0;
+export const BASE_CAMERA_Y = 15.2;
+export const BASE_CAMERA_Z = 12.6;
 
 export interface Vec3 {
   readonly x: number;
@@ -80,7 +80,7 @@ export function computeShoulderCamera(input: CameraInput): CameraPose {
   const camZ = BASE_CAMERA_Z + growthRatio * 1.8;
 
   const lookX = squadWx * 0.22 + 0.04;
-  const lookY = -2.2 + growthRatio * 0.25;
+  const lookY = -1.2 + growthRatio * 0.25;
   const lookZ = -10.5;
 
   return {

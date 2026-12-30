@@ -592,3 +592,42 @@ export function stepSimulation(state: GameState, dt: number, input: InputState):
   state.particles = state.particles.filter((p) => p.life > 0);
   state.floatingTexts = state.floatingTexts.filter((ft) => ft.life > 0);
 }
+
+// Optional opening. Use real collision entities so every visible reward can be collected.
+export function createCanyonRush(stage: number, upgrades: UpgradeLevels): GameState {
+  const state = createInitialState(stage, upgrades);
+  state.squadCount = clampSquad(10 + upgrades.startSquad);
+  // Allow the squad to steer off the center board before its first volley.
+  state.fireCooldown = 0.2;
+  const lane = BRIDGE_WIDTH / 3;
+  function addGate(x: number, y: number, value: number): void {
+    state.gates.push({
+      id: state.nextEntityId++, pairId: state.nextPairId++, x: x + 6, y,
+      width: lane - 12, height: 26, op: 'add', value,
+      hitsPerIncrement: value === 1 ? 1 : 3, hitProgress: 0, consumed: false,
+    });
+  }
+  for (let i = 0; i < 14; i++) addGate(BRIDGE_LEFT, PLAYER_Y - 84 - i * 52, 1);
+  for (let i = 0; i < 2; i++) addGate(BRIDGE_RIGHT - lane, 108 - i * 110, 33);
+
+  for (const [laneRatio, hp, rewardWeapon] of [[0.5, 30, 'shotgun'], [5 / 6, 555, 'minigun']] as const) {
+    materializeSpawn(state, { kind: 'crate', triggerDistance: 0, laneRatio, hp, rewardWeapon, scrapReward: 5 });
+    const board = state.crates.at(-1)!;
+    board.y = PLAYER_Y - 310;
+    board.radius = 46;
+  }
+
+  materializeSpawn(state, {
+    kind: 'wave', triggerDistance: 0, centerRatio: 0.5, count: 65, bruiserCount: 0, hpScale: 0.5,
+  });
+  state.enemies.forEach((enemy, i) => {
+    enemy.y = 227 - Math.floor(i / 5) * 29;
+    enemy.speed = SCROLL_SPEED;
+    enemy.scrapValue = 1;
+  });
+
+  // Leave room for the last gold gate before the first standard encounter.
+  for (const event of state.spawnEvents) event.triggerDistance += 160;
+  state.stageLength += 160;
+  return state;
+}

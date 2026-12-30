@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialState, stepSimulation } from '../engine/simulation';
+import { createCanyonRush, createInitialState, stepSimulation } from '../engine/simulation';
 import { FIXED_DT, PLAYER_Y, WORLD_WIDTH, type InputState, type UpgradeLevels } from '../engine/types';
 
 const baseUpgrades: UpgradeLevels = {
@@ -170,5 +170,22 @@ describe('stepSimulation', () => {
 
     expect(state.squadCount).toBe(0);
     expect(state.phase).toBe('defeat');
+  });
+});
+
+describe('Canyon Rush opening', () => {
+  it.each([
+    [103, 'rifle', 20],
+    [225, 'shotgun', 10],
+    [347, 'minigun', 76],
+  ] as const)('plays the lane at x=%i', (x, weapon, squad) => {
+    const state = createCanyonRush(1, { ...baseUpgrades, startSquad: 0 });
+    const input = { ...idleInput, pointerActive: true, pointerWorldX: x };
+    for (let i = 0; i < 270; i++) stepSimulation(state, FIXED_DT, input);
+    expect(state.phase).toBe('playing');
+    expect(state.weapon).toBe(weapon);
+    expect(state.squadCount).toBeGreaterThanOrEqual(squad);
+    for (let i = 0; i < 120; i++) stepSimulation(state, FIXED_DT, input);
+    expect(state.phase).toBe('playing');
   });
 });

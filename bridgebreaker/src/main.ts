@@ -3,7 +3,7 @@ import { SoundSynth } from './engine/audio';
 import { clamp } from './engine/math';
 import { pointerRatioToBridgeX } from './engine/projection3d';
 import { BridgeRenderer3D } from './engine/renderer3d';
-import { createInitialState, stepSimulation } from './engine/simulation';
+import { createCanyonRush, createInitialState, stepSimulation } from './engine/simulation';
 import {
   getUpgradeCost,
   loadSave,
@@ -214,9 +214,9 @@ function showOverlay(): void {
   }
 }
 
-function startRun(): void {
+function startRun(rush = false): void {
   synth.unlock();
-  state = createInitialState(save.highestStage, save.upgrades);
+  state = (rush ? createCanyonRush : createInitialState)(save.highestStage, save.upgrades);
   runRewardSettled = false;
   overlay.hidden = true;
   touchControls.hidden = false;
@@ -416,6 +416,7 @@ window.addEventListener('keydown', (ev) => {
     input.pointerActive = false;
     recomputeMoveAxis();
   } else if ((ev.code === 'Space' || ev.code === 'Enter') && state.phase !== 'playing') {
+    if (ev.target instanceof HTMLButtonElement) return;
     ev.preventDefault();
     startRun();
   }
@@ -437,7 +438,8 @@ btnMute.addEventListener('click', () => {
   updateMuteLabel();
 });
 
-btnPlay.addEventListener('click', startRun);
+btnPlay.addEventListener('click', () => startRun());
+mustGet<HTMLButtonElement>('btn-ad').addEventListener('click', () => startRun(true));
 window.addEventListener('resize', resizeViewport);
 
 const resizeObserver =
