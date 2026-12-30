@@ -1,0 +1,19 @@
+{
+  "name": "bridgebreaker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open /dev.html",
+    "build": "tsc --noEmit && vite build && node scripts/sync-pages.mjs",
+    "preview": "vite preview --open /dev.html",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

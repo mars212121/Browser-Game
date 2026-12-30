@@ -1,59 +1,66 @@
-# ÆRITH: AFFINITY
+# Browser Games
 
-A tactical dungeon-crawler RPG built in vanilla HTML5, ES6 Modules, CSS, HTML5 Canvas, and synthesized Web Audio — faithfully adapting the cosmology, power ladder, and combat mechanics of Ærith.
+An umbrella repository hosting independent, standalone browser games. Each game lives in its own self-contained directory with its own entry page, source code, tests, README, and tooling — sharing zero runtime code.
+
+**Play online (GitHub Pages hub):** https://mars212121.github.io/Browser-Game/
 
 ---
 
-## Core Systems Implemented
+## Games
 
-- **7 Realms & Polarity Matrix**: White Hot Room (Psionic), Chaotic Door (Chaos), Golden Plains (Order), Silver Core (Good), Abyss (Evil), Source (Oceanus), and OverVoid (Negative) with canonical **Oppositions** (`0.85×` clash / `1.40×` cross-tier surge / `0.75×` resist), **Synergies** (`1.25×`), **Frictions** (`1.10× / 0.95×`), and **8 Hybrid Affinities** (`0.90×` minimum floor).
-- **29 Awakened Affinities & 87 Skills**: 21 pure Realm Affinities and 8 canonical Hybrids, each with an innate Passive, 2 Projection skills, a Sovereign Title & Release Command with an Authored skill, and a named Domain Expansion.
-- **Full Power & Domain Ladder (Tiers 0–8)**:
-  - **Passive (Lit)** → **Low/Peak Projection** (Aura Sense telegraphs) → **Low/Peak Sovereign** (Sovereign Form + Inherent Flight) → **Low / Middle / High / Peak Domain** (`150m–500m`, Perception gates `250m / 400m / 500m`).
-- **Mana Debt & Conduit Integrity**: Spending past empty Mana burns vitality HP (`1.2×` shortfall) and Conduit Integrity (`0.4×`), capable of killing outright in combat. Integrity below `60%` adds a `+35%` mana cost surcharge; below `30%` locks your highest unlocked Power Tier.
-- **Center-Anchored & Contested Domains**: Opening a Domain locks onto the caster's tile and cannot be opened on turns immediately following unblocked Projection-tier+ HP damage. Overlapping player and hostile Domains create **Contested Space** that drains both casters each turn. Peak Sovereigns (Tier 4) may also force a shrinking, scarring **False Domain**.
-- **Multi-Affinity Burns & Personal Technique Forge**: Forge up to 6 techniques combining owned Affinities with 14 Universal Principles (`U003`–`U107`) that gain Familiarity discounts up to `-40%`. Risk Second and Third Threshold Burns under the canonical Ceiling Distribution Law.
-- **6 Registered Dungeon Grades & 33 Monsters**: Descend from Stone-grade *Sunken Cistern* to Obsidian-grade *The Maw Below Ærith*, with hidden Void Spaces, Safe Rooms, Puzzle Chambers, Confluence mutations, Core Extraction Rigs, Storage Rings (volume + slot tracking, nesting prohibited), Field Alchemy, Mender Clinics, Soul-Binding, and 6 Core-buying Factions.
-- **Featured Protagonist — Gideon Bane**: Play directly as **Rank S · Peak Sovereign Gideon Bane** (Age 107, High Human, Elite Warmonger, SS Willpower, *Scales of the Taken Wyrm*, 2,500 m³ Storage Ring, `"Conquer"` — *The Apex*) or start his F-Rank Young Burn climb. Features his Mythic Rare **Battle Zenith** affinity, **Escalation Response** (`+4%/stack`), **Battle Scarring**, **Iron Acclimation**, **Pressure Shell**, **Rising Tide**, **Vitalis Burn**, **1st/2nd Mastered vs. 3rd Unmastered Ascendant States**, involuntary **Berserker State**, and automatic **Twin-Moon Confluence** resonance.
-- **Sovereign Trial Skirmishes**: Direct upper-tier scenarios selectable from the Title screen (`The Apex: "Conquer"`, `Silver Core Domain Trial`, `False Domain Threshold`, and `Hybrid Domain Clash`).
+| Game | Directory | Live Link | Stack |
+| --- | --- | --- | --- |
+| **ÆRITH: AFFINITY** | [`aerith-affinity/`](./aerith-affinity/) | [Play](https://mars212121.github.io/Browser-Game/aerith-affinity/) | Vanilla ES6 modules, Canvas, Web Audio |
+| **NEW ARCADIA: Shadows of New Haven** | [`new-arcadia/`](./new-arcadia/) | [Play](https://mars212121.github.io/Browser-Game/new-arcadia/) | Vanilla ES6 modules, Canvas, Web Audio |
+| **BRIDGEBREAKER 3D** | [`bridgebreaker/`](./bridgebreaker/) | [Play](https://mars212121.github.io/Browser-Game/bridgebreaker/) | Strict TypeScript, Vite, custom WebGL1 3D, Web Audio (pre-built static `index.html`) |
+
+---
+
+## Repository Structure
+
+```text
+Browser-Game/
+├── index.html          # Umbrella Browser Games launcher hub
+├── package.json        # Root serve & test-runner scripts
+├── README.md
+├── aerith-affinity/    # Standalone ÆRITH: AFFINITY RPG
+├── new-arcadia/        # Standalone NEW ARCADIA tactical RPG
+└── bridgebreaker/      # Standalone BRIDGEBREAKER 3D lane shooter (source + GitHub Pages index.html)
+```
 
 ---
 
 ## Running Locally
 
-Because the game uses ES6 modules, serve the repository root over HTTP:
+Serve the umbrella root over HTTP so ES modules resolve cleanly:
 
 ```bash
 npm run serve
 # or: python3 -m http.server 8080
 ```
 
-Then open `http://localhost:8080` in a modern browser.
-
----
-
-## Controls & Combat Shortcuts
-
-- **Click Tiles / Room Nodes**: Move, target skills, or enter dungeon chambers.
-- **Hover Enemy Tokens**: Inspect Aura Sense enemy intent, signature mechanics, and live Realm Polarity multipliers.
-- **Keyboard in Combat**:
-  - `1`–`8`: Select deck skill
-  - `M`: Move mode
-  - `S`: Toggle Sovereign Form (Tier 3+)
-  - `F`: Toggle Inherent Flight (Tier 3+)
-  - `A`: Cycle Ascendant State (Battle Zenith Tier 1+)
-  - `D`: Open / Force False / Collapse Domain (Tier 4+)
-  - `Space`: End Turn
-  - `Esc`: Cancel skill targeting back to Move mode
+Then open `http://localhost:8080` to pick any game.
 
 ---
 
 ## Running Tests
 
-Zero build steps or external packages required (Node 22+):
+Run every game's isolated test suite from the repo root:
 
 ```bash
 npm test
 ```
 
-All tests in `tests/` (`polarity.test.js`, `progression.test.js`, `dungeonGen.test.js`, `combat.test.js`) run against DOM-free ES engine modules.
+Or run them individually:
+
+```bash
+npm run test:aerith
+npm run test:new-arcadia
+npm run test:bridgebreaker
+```
+
+To rebuild `bridgebreaker/index.html` after editing TypeScript source files:
+
+```bash
+pnpm --dir bridgebreaker build
+```

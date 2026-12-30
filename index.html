@@ -1,27 +1,329 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ÆRITH: AFFINITY — Cartographic Descent</title>
-  <meta name="description" content="Tactical dungeon-crawler RPG set in Ærith. Awaken an Affinity, endure the Burn, forge signature techniques, and anchor a Domain against Apex and Sovereign horrors.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230d0f12'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23c89643' stroke-width='3'/%3E%3Cpolygon points='32,12 38,32 32,52 26,32' fill='%23e2b666'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%230d0f12' stroke='%23e2b666' stroke-width='2'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles/tokens.css">
-  <link rel="stylesheet" href="./styles/base.css">
-  <link rel="stylesheet" href="./styles/layout.css">
-  <link rel="stylesheet" href="./styles/components.css">
-</head>
-<body>
-  <div class="grain-overlay" aria-hidden="true"></div>
-  <div id="app-shell">
-    <header id="app-header" class="app-header" aria-label="Status and Navigation"></header>
-    <main id="app-main" class="app-main" tabindex="-1"></main>
-  </div>
-  <div id="app-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
-  <div id="app-toasts" class="toast-stack" aria-live="polite"></div>
-  <script type="module" src="./src/main.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Browser Games</title>
+    <meta
+      name="description"
+      content="Collection of standalone browser games: ÆRITH: AFFINITY, NEW ARCADIA: Shadows of New Haven, and BRIDGEBREAKER 3D."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310151f' stroke='%23334155' stroke-width='3'/%3E%3Crect x='12' y='22' width='40' height='22' rx='11' fill='%2338bdf8'/%3E%3Ccircle cx='23' cy='33' r='4' fill='%230f172a'/%3E%3Ccircle cx='40' cy='30' r='2.8' fill='%230f172a'/%3E%3Ccircle cx='44' cy='36' r='2.8' fill='%230f172a'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0f17;
+        --surface: #131a26;
+        --surface-hover: #182132;
+        --border: rgba(148, 163, 184, 0.2);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --aerith: #d8a956;
+        --arcadia: #efb95c;
+        --bridge: #2d8bff;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        background: radial-gradient(circle at top, #182235 0%, var(--bg) 65%);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+
+      .hub {
+        width: min(100%, 1080px);
+        margin: 0 auto;
+        padding: 48px 20px 64px;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      .hub-header {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        color: #38bdf8;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        font-size: clamp(32px, 5vw, 48px);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+      }
+
+      .subtitle {
+        max-width: 62ch;
+        font-size: 15px;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        text-decoration: none;
+        color: inherit;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+        transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+      }
+
+      .card:hover,
+      .card:focus-visible {
+        transform: translateY(-3px);
+        background: var(--surface-hover);
+        outline: none;
+      }
+
+      .card--aerith:hover,
+      .card--aerith:focus-visible {
+        border-color: var(--aerith);
+      }
+
+      .card--arcadia:hover,
+      .card--arcadia:focus-visible {
+        border-color: var(--arcadia);
+      }
+
+      .card--bridge:hover,
+      .card--bridge:focus-visible {
+        border-color: var(--bridge);
+      }
+
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .badge {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .badge--aerith {
+        background: #0d0f12;
+      }
+
+      .badge--arcadia {
+        background: #0b0d10;
+      }
+
+      .badge--bridge {
+        background: #9e8458;
+      }
+
+      .genre {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 4px 10px;
+      }
+
+      .card h2 {
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .card p {
+        font-size: 14px;
+        color: var(--muted);
+        flex: 1;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .tag {
+        font-size: 11px;
+        font-weight: 600;
+        color: #cbd5e1;
+        background: rgba(30, 41, 59, 0.75);
+        border-radius: 6px;
+        padding: 3px 8px;
+      }
+
+      .play-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .play-cta--aerith {
+        background: linear-gradient(135deg, #c89643, #9e6e24);
+        color: #0d0f12;
+      }
+
+      .play-cta--arcadia {
+        background: linear-gradient(135deg, #e5aa46, #b87b1e);
+        color: #0b0d10;
+      }
+
+      .play-cta--bridge {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: #ffffff;
+      }
+
+      .hub-footer {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        border-top: 1px solid var(--border);
+        padding-top: 18px;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        color: #e2e8f0;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="hub">
+      <header class="hub-header">
+        <p class="eyebrow">Umbrella Collection</p>
+        <h1>Browser Games</h1>
+        <p class="subtitle">
+          Three completely independent browser games housed in separate directories under one hub. Launch any title directly in your browser with zero installs required.
+        </p>
+      </header>
+
+      <section class="grid" aria-label="Available browser games">
+        <a class="card card--aerith" href="./aerith-affinity/">
+          <div class="card-top">
+            <span class="badge badge--aerith" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="22" fill="none" stroke="#c89643" stroke-width="4" />
+                <polygon points="32,12 38,32 32,52 26,32" fill="#e2b666" />
+                <circle cx="32" cy="32" r="5" fill="#0d0f12" stroke="#e2b666" stroke-width="2" />
+              </svg>
+            </span>
+            <span class="genre">Tactical RPG</span>
+          </div>
+          <h2>ÆRITH: AFFINITY</h2>
+          <p>
+            Descend through 6 dungeon grades across 7 Realms. Awaken 29 Affinities, endure Mana Debt and the Burn, anchor Domains, and play as Rank S Sovereign Gideon Bane.
+          </p>
+          <div class="tags">
+            <span class="tag">7 Realms</span>
+            <span class="tag">Domains</span>
+            <span class="tag">Canvas + Web Audio</span>
+          </div>
+          <span class="play-cta play-cta--aerith">Play ÆRITH</span>
+        </a>
+
+        <a class="card card--arcadia" href="./new-arcadia/">
+          <div class="card-top">
+            <span class="badge badge--arcadia" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 64 64">
+                <path
+                  d="M32 10 L50 18 V33 C50 44 41 51 32 55 C23 51 14 44 14 33 V18 Z"
+                  fill="none"
+                  stroke="#d89a38"
+                  stroke-width="3.5"
+                />
+                <line x1="32" y1="17" x2="32" y2="47" stroke="#efb95c" stroke-width="2" />
+                <line x1="19" y1="32" x2="45" y2="32" stroke="#efb95c" stroke-width="2" />
+                <circle cx="32" cy="32" r="6" fill="none" stroke="#e6e1d5" stroke-width="2.5" />
+              </svg>
+            </span>
+            <span class="genre">Crime Thriller</span>
+          </div>
+          <h2>NEW ARCADIA: Shadows of New Haven</h2>
+          <p>
+            Navigate five boroughs and 16 districts through covert or loud tactical ops, laundering fronts, wiretaps, blackmail kompromat, and high-stakes sit-downs.
+          </p>
+          <div class="tags">
+            <span class="tag">5 Boroughs</span>
+            <span class="tag">Tactical Ops</span>
+            <span class="tag">Sit-Downs</span>
+          </div>
+          <span class="play-cta play-cta--arcadia">Play New Arcadia</span>
+        </a>
+
+        <a class="card card--bridge" href="./bridgebreaker/">
+          <div class="card-top">
+            <span class="badge badge--bridge" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 64 64">
+                <rect x="8" y="14" width="21" height="36" rx="6" fill="#1fa0ff" stroke="#111111" stroke-width="3.5" />
+                <rect x="35" y="14" width="21" height="36" rx="6" fill="#ffe01f" stroke="#111111" stroke-width="3.5" />
+              </svg>
+            </span>
+            <span class="genre">3D Lane Shooter</span>
+          </div>
+          <h2>BRIDGEBREAKER 3D</h2>
+          <p>
+            The bridge shooter the fake ads promised. Shoot red gates to flip them blue, crack comic weapon boards, grow your armored squad, drop bosses, and upgrade the Armory.
+          </p>
+          <div class="tags">
+            <span class="tag">WebGL 3D</span>
+            <span class="tag">Math Gates</span>
+            <span class="tag">Touch + Keyboard</span>
+          </div>
+          <span class="play-cta play-cta--bridge">Play Bridgebreaker 3D</span>
+        </a>
+      </section>
+
+      <footer class="hub-footer">
+        <span>Each title lives in its own isolated directory: <code>aerith-affinity/</code> · <code>new-arcadia/</code> · <code>bridgebreaker/</code></span>
+        <span>Zero shared runtime dependencies</span>
+      </footer>
+    </main>
+  </body>
 </html>

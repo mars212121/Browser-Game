@@ -1,0 +1,401 @@
+:root {
+  color-scheme: dark;
+  --bg: #17130e;
+  --panel: #241e18;
+  --border: #8a6d3b;
+  --ink: #14110d;
+  --text: #fffdf7;
+  --muted: #d6c5a3;
+  --accent: #2298ff;
+  --gold: #ffd51f;
+  --danger: #ff303e;
+  --success: #22c55e;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  background: radial-gradient(circle at top, #3d3222 0%, var(--bg) 75%);
+  color: var(--text);
+  font-family: "Arial Black", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.shell {
+  width: 100%;
+  min-height: 660px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewport {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 9 / 16;
+  min-height: 560px;
+  max-height: 760px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+  border: 2px solid #4a3d2a;
+  background: #241e16;
+}
+
+@media (max-width: 440px) {
+  .shell {
+    padding: 0;
+    min-height: 560px;
+  }
+
+  .viewport {
+    width: 100%;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+  cursor: grab;
+}
+
+#game-canvas:active {
+  cursor: grabbing;
+}
+
+.hud {
+  position: absolute;
+  inset: 8px 8px auto 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.pill {
+  background: linear-gradient(180deg, #2d8bff 0%, #1262d9 100%);
+  border: 2px solid var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 0 rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1.5px 0 #000;
+  white-space: nowrap;
+}
+
+.pill-weapon {
+  background: linear-gradient(180deg, #4b5563 0%, #1f2937 100%);
+  color: #f8fafc;
+}
+
+.pill-scrap {
+  background: linear-gradient(180deg, #ffe033 0%, #eab308 100%);
+  color: #1c1306;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.icon-btn {
+  pointer-events: auto;
+  background: linear-gradient(180deg, #5c4b33 0%, #3a2f20 100%);
+  color: var(--text);
+  border: 2px solid var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 0 rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-size: 9.5px;
+  font-weight: 900;
+  text-shadow: 0 1px 0 #000;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.icon-btn:focus-visible,
+.primary-btn:focus-visible,
+.upgrade-btn:focus-visible,
+.strafe-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #1a1510;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(180deg, #fff176 0%, #ffd51f 55%, #f59e0b 100%);
+  transition: width 80ms linear;
+}
+
+.touch-controls {
+  position: absolute;
+  inset: auto 12px 12px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.touch-controls[hidden] {
+  display: none;
+}
+
+.strafe-btn {
+  pointer-events: auto;
+  width: 56px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #52422b 0%, #2d2417 100%);
+  border: 2px solid var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 224, 150, 0.28), 0 4px 0 #14110d;
+  color: #fde68a;
+  font-size: 19px;
+  font-weight: 900;
+  text-shadow: 0 2px 0 #000;
+  cursor: pointer;
+  touch-action: none;
+  transition: background 80ms ease, transform 80ms ease, box-shadow 80ms ease;
+}
+
+.strafe-btn:active,
+.strafe-btn.active {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 2px 0 #14110d;
+}
+
+.control-hint {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #fff6dc;
+  text-shadow: 0 1.5px 0 #000;
+  background: rgba(23, 19, 14, 0.72);
+  border: 1.5px solid rgba(138, 109, 59, 0.65);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 15, 10, 0.68);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  overflow-y: auto;
+  z-index: 3;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.card {
+  width: 100%;
+  background: linear-gradient(180deg, #2d251d 0%, var(--panel) 100%);
+  border: 2px solid var(--border);
+  box-shadow: inset 0 2px 0 rgba(255, 224, 150, 0.16), 0 14px 36px rgba(0, 0, 0, 0.65);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  text-shadow: 0 1px 0 #000;
+}
+
+.card h1 {
+  font-size: 26px;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  text-shadow: 0 3px 0 #000;
+}
+
+.subtitle {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--muted);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stats-grid[hidden] {
+  display: none;
+}
+
+.stat-box {
+  background: #1a1510;
+  border: 2px solid #5c492c;
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 9px;
+  font-weight: 900;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.stat-box strong {
+  font-size: 16px;
+  color: var(--gold);
+  text-shadow: 0 1.5px 0 #000;
+}
+
+.armory {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.armory-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  text-shadow: 0 1.5px 0 #000;
+}
+
+.upgrade-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.upgrade-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  background: linear-gradient(180deg, #3c3226 0%, #2a2219 100%);
+  color: var(--text);
+  border: 2px solid #5c492c;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 150, 0.2), 0 3px 0 #14110d;
+  border-radius: 12px;
+  padding: 9px 10px;
+  cursor: pointer;
+  transition: transform 80ms ease, border-color 120ms ease;
+}
+
+.upgrade-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.upgrade-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 150, 0.15), 0 1px 0 #14110d;
+}
+
+.upgrade-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.upgrade-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 900;
+  text-shadow: 0 1px 0 #000;
+}
+
+.upgrade-desc {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.upgrade-cost {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 1px 0 #000;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border: 2px solid #0b3d1e;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 0 #0b3d1e;
+  cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 5px 0 #14532d;
+  transition: transform 60ms ease, box-shadow 60ms ease, filter 80ms ease;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.06);
+}
+
+.primary-btn:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 2px 0 #14532d;
+}

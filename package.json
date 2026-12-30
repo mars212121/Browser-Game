@@ -1,18 +1,13 @@
 {
-  "name": "aerith-affinity-browser-game",
+  "name": "browser-games",
   "version": "1.0.0",
-  "description": "ÆRITH: AFFINITY — Tactical Dungeon-Crawler RPG set in the world of Ærith.",
-  "type": "module",
+  "private": true,
+  "description": "Umbrella collection of standalone browser games.",
   "scripts": {
-    "test": "node --test tests/*.test.js",
-    "serve": "python3 -m http.server 8080"
-  },
-  "keywords": [
-    "rpg",
-    "dungeon-crawler",
-    "tactical",
-    "canvas",
-    "aerith"
-  ],
-  "license": "MIT"
+    "serve": "python3 -m http.server 8080",
+    "test:aerith": "node --test aerith-affinity/tests/*.test.js",
+    "test:new-arcadia": "node --test new-arcadia/tests/*.test.js",
+    "test:bridgebreaker": "pnpm --dir bridgebreaker test",
+    "test": "npm run test:aerith && npm run test:new-arcadia && npm run test:bridgebreaker"
+  }
 }
