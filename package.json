@@ -8,6 +8,7 @@
     "test:aerith": "node --test aerith-affinity/tests/*.test.js",
     "test:new-arcadia": "node --test new-arcadia/tests/*.test.js",
     "test:bridgebreaker": "pnpm --dir bridgebreaker test",
-    "test": "npm run test:aerith && npm run test:new-arcadia && npm run test:bridgebreaker"
+    "test:tower": "node tower-of-power/test.cjs",
+    "test": "npm run test:tower && npm run test:aerith && npm run test:new-arcadia && npm run test:bridgebreaker"
   }
 }

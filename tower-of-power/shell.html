@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Tower of Power</title>
+<style>
+@font-face{font-family:Lilita;src:url(data:font/ttf;base64,FONTDATA)}
+*{box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body{margin:0;overflow:hidden;background:#45afef;color:white;font:20px Lilita,sans-serif;--n:#20223d;--gold:#ffd44c}
+canvas,#targets{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#targets{pointer-events:none}
+#targets button{position:absolute;background:transparent;border:none;pointer-events:auto;box-shadow:none;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid #25213b;background:linear-gradient(#4b6185,#263558 78%);border-radius:50%;box-shadow:0 3px #211d38,inset 0 2px #ffffff64,inset 0 -3px #11153052;display:grid;place-items:center;padding:0;text-shadow:0 2px #0006;min-width:1px}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.52;cursor:default}
+svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 3vw;pointer-events:none}
+#hud button,#foot button{width:var(--btn);height:var(--btn);pointer-events:auto}
+#hud .right{display:flex;gap:7px}
+#power{display:flex;align-items:center;height:calc(var(--btn)*.93);border:3px solid #171d36;padding:0 14px 0 5px;border-radius:25px;color:#fff;background:linear-gradient(#316adc,#183d94);box-shadow:0 3px #142247,inset 0 2px #60c9ff;font-size:calc(var(--btn)*.65);text-shadow:0 3px #152353;min-width:calc(var(--btn)*2);justify-content:space-around}
+#power svg{color:#ffde39;fill:currentColor;stroke:#f19709;width:calc(var(--btn)*.72);height:calc(var(--btn)*.83);stroke-width:1;filter:drop-shadow(0 2px #6b2722)}
+#foot{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(95vw,630px);display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none}
+#message{max-width:min(65vw,480px);display:flex;justify-content:center;align-items:center;background:#142541ed;border:2px solid #60749a;border-radius:20px;box-shadow:0 4px #11182f80;text-align:center;min-height:var(--btn);padding:9px 18px;font-size:clamp(16px,2.65vh,22px);text-shadow:0 2px #121528;line-height:1.12}
+#hint,.gold{color:#41251c;background:linear-gradient(#ffe98b,#ffca25 50%,#f69508);box-shadow:0 3px #321e26,inset 0 3px #fffee899,inset 0 -4px #b24d0047;text-shadow:0 1px #fff8}
+#level{position:absolute;left:50%;transform:translateX(-50%);border-radius:40px;border-width:2px;padding:3px 20px 4px;color:#fff8d7;font-size:clamp(14px,2.3vh,21px);white-space:nowrap;letter-spacing:1px}
+dialog{color:white;max-width:92vw;width:365px;border-radius:27px;padding:25px;text-align:center;background:linear-gradient(#374d7b,#172746);border:4px solid #ffd052;box-shadow:0 0 0 5px #221932,0 10px 0 5px #131931}
+dialog::backdrop{background:#0d102d91;backdrop-filter:blur(5px)}
+h2{margin:5px 0;color:var(--gold);font:36px Lilita;text-shadow:0 3px #221932}
+p{font:18px/1.32 Lilita;color:#e2efff}
+dialog button{padding:10px 14px;width:100%;border-radius:16px;margin-top:12px}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:47dvh;overflow:auto;padding:4px;touch-action:pan-y}
+#levels button{padding:8px 0;border-radius:10px;margin:2px 0;touch-action:pan-y;font-size:17px}
+@media(max-width:560px){#hud{top:max(10px,env(safe-area-inset-top))}#message{padding:8px 12px}#power{padding:0 7px 0 1px}#foot{gap:6px}}
+@media(max-height:510px){#foot{bottom:8px}#hud{top:6px}#message{padding:5px 10px}dialog{padding:12px}}
+</style></head>
+<body>
+<canvas id="scene" aria-label="Tower of Power battlefield"></canvas>
+<div id="targets"></div>
+<div id="hud">
+ <div id="power" aria-label="Power"><svg viewBox="0 0 24 26"><path d="M14 1 2 15h8l-1 10L22 10h-8l3-9z"/></svg><span id="value">5</span></div>
+ <div class="right">
+ <button id="restart" title="Restart level" aria-label="Restart level"><svg viewBox="0 0 24 24"><path d="M4 11a8.5 8.5 0 1 1 2 7M4 4v7h7"/></svg></button>
+ <button id="sound" title="Sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 9q3 3 0 6M19 5q6 7 0 14"/></svg></button>
+ </div>
+</div>
+<button id="level" aria-label="Select level"></button>
+<div id="foot">
+ <button id="undo" title="Undo move" aria-label="Undo move"><svg viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12h-3M10 4l-6 6 6 6"/></svg></button>
+ <div id="message" aria-live="polite"></div>
+ <button id="hint" title="Hint" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-5-4-9a7 7 0 0 1 14 0c0 4-4 5-4 9zM10 21h4"/></svg></button>
+</div>
+<dialog id="modal" aria-labelledby="heading"></dialog>
+<script>
+'use strict';
+const atlas=new Image();
+atlas.src='data:image/webp;base64,ATLASDATA';
+/* GAME */
+</script>
+</body></html>

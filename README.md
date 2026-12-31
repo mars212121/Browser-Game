@@ -12,6 +12,7 @@ An umbrella repository hosting independent, standalone browser games. Each game 
 | --- | --- | --- | --- |
 | **ÆRITH: AFFINITY** | [`aerith-affinity/`](./aerith-affinity/) | [Play](https://mars212121.github.io/Browser-Game/aerith-affinity/) | Vanilla ES6 modules, Canvas, Web Audio |
 | **NEW ARCADIA: Shadows of New Haven** | [`new-arcadia/`](./new-arcadia/) | [Play](https://mars212121.github.io/Browser-Game/new-arcadia/) | Vanilla ES6 modules, Canvas, Web Audio |
+| **Tower of Power** | [`tower-of-power/`](./tower-of-power/) | [Play](https://mars212121.github.io/Browser-Game/tower-of-power/) | Canvas, Blender artwork, Web Audio |
 | **BRIDGEBREAKER 3D** | [`bridgebreaker/`](./bridgebreaker/) | [Play](https://mars212121.github.io/Browser-Game/bridgebreaker/) | Strict TypeScript, Vite, custom WebGL1 3D, Web Audio (pre-built static `index.html`) |
 
 ---
@@ -25,6 +26,7 @@ Browser-Game/
 ├── README.md
 ├── aerith-affinity/    # Standalone ÆRITH: AFFINITY RPG
 ├── new-arcadia/        # Standalone NEW ARCADIA tactical RPG
+├── tower-of-power/     # Standalone Tower of Power puzzle game
 └── bridgebreaker/      # Standalone BRIDGEBREAKER 3D lane shooter (source + GitHub Pages index.html)
 ```
 
@@ -57,6 +59,7 @@ Or run them individually:
 npm run test:aerith
 npm run test:new-arcadia
 npm run test:bridgebreaker
+npm run test:tower
 ```
 
 To rebuild `bridgebreaker/index.html` after editing TypeScript source files:

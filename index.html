@@ -6,7 +6,7 @@
     <title>Browser Games</title>
     <meta
       name="description"
-      content="Collection of standalone browser games: ÆRITH: AFFINITY, NEW ARCADIA: Shadows of New Haven, and BRIDGEBREAKER 3D."
+      content="Collection of standalone browser games: ÆRITH: AFFINITY, NEW ARCADIA: Shadows of New Haven, BRIDGEBREAKER 3D, and Tower of Power."
     />
     <link
       rel="icon"
@@ -216,6 +216,10 @@
         color: #ffffff;
       }
 
+      .card--tower:hover, .card--tower:focus-visible { border-color: #4ddbea; }
+      .badge--tower { background: #15375b; }
+      .play-cta--tower { background: linear-gradient(135deg, #ffd862, #ffab2e); color: #171328; }
+
       .hub-footer {
         font-size: 12px;
         color: var(--muted);
@@ -240,7 +244,7 @@
         <p class="eyebrow">Umbrella Collection</p>
         <h1>Browser Games</h1>
         <p class="subtitle">
-          Three completely independent browser games housed in separate directories under one hub. Launch any title directly in your browser with zero installs required.
+          Four completely independent browser games housed in separate directories under one hub. Launch any title directly in your browser with zero installs required.
         </p>
       </header>
 
@@ -318,10 +322,29 @@
           </div>
           <span class="play-cta play-cta--bridge">Play Bridgebreaker 3D</span>
         </a>
+        <a class="card card--tower" href="./tower-of-power/">
+          <div class="card-top">
+            <span class="badge badge--tower" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 48 48">
+                <path d="M5 6h8v7h7V6h8v7h7V6h8v15l-5 5 3 17H7l3-17-5-5z" fill="#ffd862"/>
+                <path d="M20 43V32a4 4 0 018 0v11" fill="#15375b"/>
+              </svg>
+            </span>
+            <span class="genre">Power Puzzle</span>
+          </div>
+          <h2>TOWER OF POWER</h2>
+          <p>Drag your knight into battle. Absorb the strength of weaker foes, time your multipliers and topple the horned king.</p>
+          <div class="tags">
+            <span class="tag">200 Levels</span>
+            <span class="tag">Offline Play</span>
+            <span class="tag">Touch + Keyboard</span>
+          </div>
+          <span class="play-cta play-cta--tower">Play Tower of Power</span>
+        </a>
       </section>
 
       <footer class="hub-footer">
-        <span>Each title lives in its own isolated directory: <code>aerith-affinity/</code> · <code>new-arcadia/</code> · <code>bridgebreaker/</code></span>
+        <span>Each title lives in its own isolated directory: <code>aerith-affinity/</code> · <code>new-arcadia/</code> · <code>bridgebreaker/</code> · <code>tower-of-power/</code></span>
         <span>Zero shared runtime dependencies</span>
       </footer>
     </main>
