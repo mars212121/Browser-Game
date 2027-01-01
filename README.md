@@ -10,6 +10,7 @@ An umbrella repository hosting independent, standalone browser games. Each game 
 
 | Game | Directory | Live Link | Stack |
 | --- | --- | --- | --- |
+| **Frost Catch** | [`frost-fish/`](./frost-fish/) | [Play](https://mars212121.github.io/Browser-Game/frost-fish/) | Canvas, Blender artwork, Web Audio |
 | **ÆRITH: AFFINITY** | [`aerith-affinity/`](./aerith-affinity/) | [Play](https://mars212121.github.io/Browser-Game/aerith-affinity/) | Vanilla ES6 modules, Canvas, Web Audio |
 | **NEW ARCADIA: Shadows of New Haven** | [`new-arcadia/`](./new-arcadia/) | [Play](https://mars212121.github.io/Browser-Game/new-arcadia/) | Vanilla ES6 modules, Canvas, Web Audio |
 | **BRIDGEBREAKER 3D** | [`bridgebreaker/`](./bridgebreaker/) | [Play](https://mars212121.github.io/Browser-Game/bridgebreaker/) | Strict TypeScript, Vite, custom WebGL1 3D, Web Audio (pre-built static `index.html`) |
@@ -23,6 +24,7 @@ Browser-Game/
 ├── index.html          # Umbrella Browser Games launcher hub
 ├── package.json        # Root serve & test-runner scripts
 ├── README.md
+├── frost-fish/         # Standalone Frost Catch fishing and market game
 ├── aerith-affinity/    # Standalone ÆRITH: AFFINITY RPG
 ├── new-arcadia/        # Standalone NEW ARCADIA tactical RPG
 └── bridgebreaker/      # Standalone BRIDGEBREAKER 3D lane shooter (source + GitHub Pages index.html)
@@ -54,6 +56,7 @@ npm test
 Or run them individually:
 
 ```bash
+npm run test:frost
 npm run test:aerith
 npm run test:new-arcadia
 npm run test:bridgebreaker

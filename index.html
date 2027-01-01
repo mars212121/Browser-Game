@@ -6,7 +6,7 @@
     <title>Browser Games</title>
     <meta
       name="description"
-      content="Collection of standalone browser games: ÆRITH: AFFINITY, NEW ARCADIA: Shadows of New Haven, and BRIDGEBREAKER 3D."
+      content="Collection of standalone browser games: Frost Catch, ÆRITH: AFFINITY, NEW ARCADIA: Shadows of New Haven, and BRIDGEBREAKER 3D."
     />
     <link
       rel="icon"
@@ -77,6 +77,10 @@
         font-size: 15px;
         color: var(--muted);
       }
+
+      .card--frost:hover, .card--frost:focus-visible { border-color: #5bdef9; }
+      .badge--frost { background: #164070; }
+      .play-cta--frost { background: linear-gradient(135deg, #73edff, #14a7e0); color: #101d37; }
 
       .grid {
         display: grid;
@@ -240,11 +244,31 @@
         <p class="eyebrow">Umbrella Collection</p>
         <h1>Browser Games</h1>
         <p class="subtitle">
-          Three completely independent browser games housed in separate directories under one hub. Launch any title directly in your browser with zero installs required.
+          Independent browser games housed in separate directories under one hub. Launch any title directly in your browser with zero installs required.
         </p>
       </header>
 
       <section class="grid" aria-label="Available browser games">
+        <a class="card card--frost" href="./frost-fish/">
+          <div class="card-top">
+            <span class="badge badge--frost" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 32 32">
+                <path d="M1 16Q10 3 23 14L31 8V24L23 18Q10 29 1 16" fill="#67e7ff"/>
+                <circle cx="8" cy="15" r="2" fill="#103669"/>
+              </svg>
+            </span>
+            <span class="genre">Arcade Fishing</span>
+          </div>
+          <h2>FROST CATCH</h2>
+          <p>Land giant fish, peel the skin and push each fillet through the slicer. Keep your machine cool and the market fed.</p>
+          <div class="tags">
+            <span class="tag">Dock upgrades</span>
+            <span class="tag">Offline play</span>
+            <span class="tag">Touch + keyboard</span>
+          </div>
+          <span class="play-cta play-cta--frost">Play Frost Catch</span>
+        </a>
+
         <a class="card card--aerith" href="./aerith-affinity/">
           <div class="card-top">
             <span class="badge badge--aerith" aria-hidden="true">
@@ -321,7 +345,7 @@
       </section>
 
       <footer class="hub-footer">
-        <span>Each title lives in its own isolated directory: <code>aerith-affinity/</code> · <code>new-arcadia/</code> · <code>bridgebreaker/</code></span>
+        <span>Each title lives in its own isolated directory: <code>frost-fish/</code> · <code>aerith-affinity/</code> · <code>new-arcadia/</code> · <code>bridgebreaker/</code></span>
         <span>Zero shared runtime dependencies</span>
       </footer>
     </main>

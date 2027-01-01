@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frost Catch — Arctic Fish Market</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Dock;src:url(data:font/ttf;base64,FONTDATA)}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:root{font-family:Dock,sans-serif;color:#fff;--deep:#142749;--navy:#202e51;--yellow:#ffdd36;--small:clamp(36px,10.8vw,54px)}
+body{margin:0;background:#117ac1;overflow:hidden}
+canvas,#mist{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+canvas{cursor:pointer}
+#mist{background:linear-gradient(#14428250,transparent 15%,transparent 78%,#14376194);pointer-events:none}
+button{font:inherit;color:inherit;cursor:pointer;background:linear-gradient(#355b8e,#172c53);border:3px solid #112445;border-radius:18px;box-shadow:0 3px #0b1f3f,inset 0 2px #ffffff40;display:flex;align-items:center;justify-content:center;padding:0;min-width:0}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible{outline:3px solid white;outline-offset:2px}
+svg{width:60%;height:60%;flex-shrink:0;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+header{position:fixed;top:max(env(safe-area-inset-top),14px);left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;padding:0 clamp(12px,3vw,40px);pointer-events:none}
+header button{pointer-events:auto}
+#bank{height:var(--small);min-width:calc(var(--small)*2.55);position:relative;padding:0 23px 0 32px;border-radius:30px;font-size:clamp(20px,5.9vw,32px);text-shadow:0 2px #091a37}
+#bank svg{position:absolute;left:-10px;width:var(--small);height:120%;filter:drop-shadow(0 2px #03582c)}
+#bank span:last-child{position:absolute;right:-9px;top:12%;border-radius:9px;border:2px solid #124132;background:linear-gradient(#adff44,#25b82e);box-shadow:0 2px #08352e;font:1000 24px/.94 Arial;text-shadow:0 1px #075c21;width:26px;height:27px}
+#pause{height:var(--small);width:var(--small);border-radius:50%}
+#quota{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#day{font-size:clamp(23px,6.5vw,34px);line-height:1;-webkit-text-stroke:5px var(--deep);paint-order:stroke fill;text-shadow:0 3px var(--deep)}
+#fishrow{display:flex;justify-content:center;align-items:center;padding:1px 7px;background:#112648c9;border-radius:20px;margin-top:5px;gap:3px}
+#fishrow svg{width:clamp(17px,4.7vw,24px);height:19px;stroke:none;fill:#8fb5dc}
+#fishrow svg.on{fill:#ffe335}
+footer{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92vw,458px);pointer-events:none;display:flex;align-items:center;flex-direction:column;gap:9px}
+#controls{height:clamp(54px,8.35vh,72px);display:flex;width:100%;gap:11px;pointer-events:auto}
+#shop{position:relative;aspect-ratio:1/1;height:100%;background:linear-gradient(#62dfff,#178df9 60%,#2754bf);box-shadow:inset 0 3px #bcf4ff,0 4px #14264a}
+#shop.ready:before{content:'!';position:absolute;right:-7px;top:-11px;background:#ff4130;font-size:19px;border-radius:50%;width:22px;border:2px solid #fff}
+.gold{background:linear-gradient(#fff483,#ffd734 42%,#ff9f09);color:#3f270c;box-shadow:inset 0 3px #fffcc4,inset 0 -5px #e47f09,0 4px #142347;text-shadow:0 2px #fff8}
+#action{touch-action:none;isolation:isolate;position:relative;overflow:hidden;flex:1;font-size:clamp(22px,6.3vw,32px);gap:9px;letter-spacing:.35px}
+#action.held{transform:translateY(3px)}
+#bar{position:absolute;inset:0;background:linear-gradient(#bdff60,#65e44c 60%,#3bbc22);z-index:-1;transform-origin:left;transform:scaleX(0)}
+#action svg{height:58%;width:32px}
+#note{max-width:100%;border:1px solid #ffffff73;background:#142b4ced;padding:7px 16px;border-radius:25px;text-align:center;font-size:clamp(15px,4.3vw,20px);text-shadow:0 2px #0a1836}
+#meter{display:none;width:86%;border:3px solid #19253e;height:15px;background:#182343;border-radius:10px;overflow:hidden}
+#meter i{height:100%;background:linear-gradient(90deg,#5bed54 0%,#ffdc26 58%,#ff3229 97%);display:block}
+dialog{color:#fff;width:min(390px,92vw);max-height:89dvh;border:3px solid #172948;background:linear-gradient(#316ea7,#1c3763 46%,#1a3054);text-align:center;border-radius:26px;box-shadow:inset 0 3px #89ebff85,0 6px #0f1a33;padding:22px}
+dialog::backdrop{background:#071c3eb0;backdrop-filter:blur(5px)}
+h2{font-size:32px;color:#ffec8d;text-shadow:0 3px #122749;margin:0 0 10px}
+p{line-height:1.4;font-size:17px}
+dialog button{width:100%;margin-top:10px;min-height:48px;padding:9px 14px;font-size:21px}
+dialog small{font-size:14px;display:block;color:#c3e4ff}
+button.up{justify-content:space-between;text-align:left}
+.up strong{color:#a3ff74;font-weight:400}
+@media(max-height:530px){footer{bottom:9px;width:300px;gap:4px}#controls{height:43px}#note{font-size:14px;padding:4px 10px}#action{font-size:18px}#meter{height:10px}header{top:7px}#day{font-size:21px}#fishrow{margin-top:2px}:root{--small:37px}}
+</style></head>
+<body>
+<canvas id="view" aria-label="Frost Catch fishing dock"></canvas><div id="mist"></div>
+<header>
+<button id="bank" aria-label="Cash and upgrades"><svg viewBox="0 0 42 42" style="transform:rotate(-16deg)"><rect x="2" y="10" width="38" height="26" rx="4" fill="#36b540" stroke="#066032"/><rect x="2" y="6" width="38" height="24" rx="4" fill="#97ff47" stroke="#188441"/><circle cx="21" cy="18" r="10" fill="#17a13d" stroke="none"/><text x="21" y="24" fill="#ceff6e" stroke="none" text-anchor="middle" font-size="17">$</text></svg><span id="cash">0</span><span>+</span></button>
+<div id="quota"><div id="day">DAY 1</div><div id="fishrow"></div></div>
+<button id="pause" aria-label="Pause and help"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></svg></button>
+</header>
+<footer>
+<div id="note" aria-live="polite">Preparing the dock…</div>
+<div id="meter"><i></i></div>
+<div id="controls">
+<button id="shop" aria-label="Upgrade shop"><svg viewBox="0 0 32 32"><path d="M6 16v12h20V16M12 28v-8h8v8M4 13l3-9h18l3 9q-3 7-8 1-4 6-8 0-5 6-8-1z" fill="#fff1"/><path d="M12 14l1-9m7 9-1-9"/></svg></button>
+<button class="gold" id="action"><span id="bar"></span><svg viewBox="0 0 32 32"><path d="M12 23V5a2.5 2.5 0 0 1 5 0v11-5a2.5 2.5 0 0 1 5 0v5-3a2.5 2.5 0 0 1 5 0v5-2a2 2 0 0 1 4 0v5l-4 9H14L4 19q1-5 8 1" fill="#fff9df"/></svg><span id="verb">LOADING</span></button>
+</div>
+</footer>
+<dialog id="panel" aria-labelledby="title"></dialog>
+<script>
+'use strict';
+const atlas=new Image();
+atlas.src='data:image/webp;base64,ARTDATA';
+/* CODE */
+</script></body></html>

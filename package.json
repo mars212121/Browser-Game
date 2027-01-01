@@ -5,9 +5,10 @@
   "description": "Umbrella collection of standalone browser games.",
   "scripts": {
     "serve": "python3 -m http.server 8080",
+    "test:frost": "node frost-fish/test.cjs",
     "test:aerith": "node --test aerith-affinity/tests/*.test.js",
     "test:new-arcadia": "node --test new-arcadia/tests/*.test.js",
     "test:bridgebreaker": "pnpm --dir bridgebreaker test",
-    "test": "npm run test:aerith && npm run test:new-arcadia && npm run test:bridgebreaker"
+    "test": "npm run test:frost && npm run test:aerith && npm run test:new-arcadia && npm run test:bridgebreaker"
   }
 }
